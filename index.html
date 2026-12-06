@@ -1,0 +1,406 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>محقق الجرائم المستحدثة</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Reem+Kufi:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* Concept: ملف قضية على مكتب تحقيق. شريط أدلة علوي (دبابيس تتلوّن بحسب الإجابة)، بطاقة مشهد، ثم سؤال، ثم ختم الحكم مع المصدر. */
+:root{
+  --bg:#EDF0EE; --surface:#FFFFFF; --surface2:#E2E9E5; --fg:#13201B; --muted:#4F5F58; --line:#C7D2CC;
+  --accent:#0B6B4A; --accent-fg:#FFFFFF; --brass:#8A6410;
+  --ok:#0B6B4A; --okbg:#DCF0E5; --bad:#A8261E; --badbg:#F8E0DD;
+  --display:"Reem Kufi","IBM Plex Sans Arabic",Tahoma,sans-serif;
+  --text:"IBM Plex Sans Arabic","Segoe UI",Tahoma,system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0E1613; --surface:#16211D; --surface2:#1E2C27; --fg:#E7F0EB; --muted:#9FB3AA; --line:#2B3C35;
+    --accent:#3FBF8A; --accent-fg:#06150F; --brass:#DDB85E;
+    --ok:#4BD39A; --okbg:#12342A; --bad:#FF8F84; --badbg:#3B1C19; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0E1613; --surface:#16211D; --surface2:#1E2C27; --fg:#E7F0EB; --muted:#9FB3AA; --line:#2B3C35;
+  --accent:#3FBF8A; --accent-fg:#06150F; --brass:#DDB85E;
+  --ok:#4BD39A; --okbg:#12342A; --bad:#FF8F84; --badbg:#3B1C19; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--text);font-size:16px;line-height:1.75;min-height:100%}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--bg)}
+.wrap{max-width:720px;margin-inline:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--display);line-height:1.35;margin:0;text-wrap:balance}
+p{margin:0}
+a{color:var(--accent)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+.topbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+.topbar .wrap{display:flex;align-items:center;gap:14px;padding-block:10px}
+.brand{font-family:var(--display);font-weight:700;color:var(--brass);white-space:nowrap;font-size:1.05rem}
+.pins{display:flex;gap:6px;flex:1;min-width:0;flex-wrap:wrap;justify-content:center}
+.pin{width:13px;height:13px;border-radius:50%;border:2px solid var(--line)}
+.pin.now{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent)}
+.pin.ok{background:var(--ok);border-color:var(--ok)}
+.pin.bad{background:var(--bad);border-color:var(--bad)}
+.score{font-family:var(--display);font-weight:700;white-space:nowrap}
+
+main{padding-block:24px 48px}
+.stack{display:grid;gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px;min-width:0}
+.eyebrow{font-size:.85rem;letter-spacing:.04em;color:var(--brass);font-weight:600}
+.lead{color:var(--muted)}
+.hero{padding-block:8px 4px;display:grid;gap:12px}
+.hero h1{font-size:clamp(2rem,8vw,3rem)}
+.facts{display:flex;flex-wrap:wrap;gap:8px;padding:0;margin:0;list-style:none}
+.facts li{border:1px solid var(--line);border-radius:999px;padding:3px 12px;font-size:.9rem;background:var(--surface)}
+.rules{margin:0;padding-inline-start:20px;display:grid;gap:6px}
+
+.badge{display:inline-block;font-size:.8rem;font-weight:700;border-radius:6px;padding:1px 10px;background:var(--surface2);color:var(--fg)}
+.badge.law{background:color-mix(in srgb,var(--accent) 18%,var(--surface));color:var(--accent)}
+.badge.fiqh{background:color-mix(in srgb,var(--brass) 20%,var(--surface));color:var(--brass)}
+.scene-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.counter{font-size:.85rem;color:var(--muted)}
+.sms{background:var(--surface2);border:1px solid var(--line);border-radius:14px;border-end-start-radius:4px;padding:10px 14px;margin-top:12px;font-size:.95rem}
+.sms small{display:block;color:var(--muted);margin-bottom:2px}
+.q{font-size:1.2rem;margin-top:4px}
+.opts{display:grid;gap:10px;margin-top:4px}
+.opt{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:start;background:var(--surface);color:var(--fg);
+  border:1.5px solid var(--line);border-radius:10px;padding:13px 14px;font:inherit;line-height:1.6;cursor:pointer;min-width:0}
+.opt .k{flex:none;width:28px;height:28px;border-radius:6px;background:var(--surface2);display:grid;place-items:center;font-weight:700;font-size:.85rem}
+.opt .x{min-width:0;overflow-wrap:anywhere}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt:disabled{cursor:default}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}
+.opt.bad{border-color:var(--bad);background:var(--badbg)}
+.opt.dim{opacity:.4}
+.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{background:var(--accent);color:var(--accent-fg);border:0;border-radius:10px;padding:12px 22px;font:inherit;font-weight:700;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--fg);border:1.5px solid var(--line)}
+.btn:disabled{opacity:.45;cursor:default}
+.verdict{border:1px solid var(--line);border-radius:10px;padding:16px;display:grid;gap:10px}
+.verdict.ok{background:var(--okbg);border-color:var(--ok)}
+.verdict.bad{background:var(--badbg);border-color:var(--bad)}
+.stamp{justify-self:start;font-family:var(--display);font-weight:700;font-size:1.1rem;border:2px solid currentColor;border-radius:6px;padding:0 12px;transform:rotate(-2deg)}
+.verdict.ok .stamp{color:var(--ok)}
+.verdict.bad .stamp{color:var(--bad)}
+.src{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.88rem;padding:0;margin:0;list-style:none}
+.src li{min-width:0;overflow-wrap:anywhere}
+.src-label{font-size:.85rem;color:var(--muted);font-weight:600}
+
+.big{font-family:var(--display);font-size:clamp(3rem,16vw,5rem);line-height:1;font-weight:700}
+.rank{font-family:var(--display);font-size:1.6rem;color:var(--brass)}
+.bars{display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:5rem 1fr auto;align-items:center;gap:10px;font-size:.92rem}
+.track{height:10px;border-radius:5px;background:var(--surface2);overflow:hidden}
+.fill{height:100%;background:var(--accent);border-radius:5px}
+.review{display:grid;gap:10px;padding:0;margin:0;list-style:none}
+.review li{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--surface2)}
+.review b{display:block;margin-bottom:2px}
+.note{font-size:.85rem;color:var(--muted)}
+.fade{animation:in .25s ease-out}
+@keyframes in{from{opacity:.0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.fade{animation:none}}
+@media (max-width:420px){.brand{display:none}}
+</style>
+
+<div id="app" dir="rtl" lang="ar">
+  <header class="topbar">
+    <div class="wrap">
+      <span class="brand">محقق الجرائم</span>
+      <div class="pins" id="pins" aria-hidden="true"></div>
+      <span class="score" id="score" aria-live="polite">٠ نقطة</span>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section id="intro" class="stack fade">
+      <div class="hero">
+        <span class="eyebrow">ملف قضية مفتوح</span>
+        <h1>محقق الجرائم المستحدثة</h1>
+        <p class="lead">وصلت سلمى رسالة من «مصرفها»، وبعدها بدأت القضية. تتبّع الخيوط خطوة بخطوة، وأجب عن أسئلة نظامية وشرعية وإجرائية مبنية على الأنظمة السعودية والنصوص الشرعية، ولكل سؤال مصدره.</p>
+        <ul class="facts">
+          <li>١٠ أسئلة</li><li>قانوني · شرعي · إجرائي</li><li>الدرجة الكاملة ١٠٠</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h2 style="font-size:1.15rem;margin-bottom:8px">طريقة اللعب</h2>
+        <ul class="rules">
+          <li>كل إجابة صحيحة تعطيك ١٠ نقاط.</li>
+          <li>زر «تلميح» يحذف خيارين خاطئين ويخصم ٣ نقاط من هذا السؤال.</li>
+          <li>بعد كل إجابة يظهر الحكم والتفسير والمصدر.</li>
+          <li>في النهاية تحصل على رتبتك وقائمة مراجعة لما أخطأت فيه.</li>
+        </ul>
+      </div>
+      <div class="actions"><button class="btn" id="startBtn" type="button">افتح الملف</button></div>
+      <p class="note">اللعبة للتوعية والمسابقات، وليست استشارة قانونية. الأحكام والغرامات بحدّها الأعلى كما وردت في المصادر المذكورة، وتقدير العقوبة بيد المحكمة المختصة.</p>
+    </section>
+
+    <section id="quiz" class="stack" hidden></section>
+    <section id="result" class="stack" hidden></section>
+  </main>
+</div>
+
+<script>
+(function(){
+  try{document.documentElement.setAttribute('dir','rtl');document.documentElement.setAttribute('lang','ar');}catch(e){}
+
+  var ar=function(n){return Number(n).toLocaleString('ar-EG');};
+  var K=['أ','ب','ج','د'];
+
+  var S={
+    law:{n:'نظام مكافحة جرائم المعلوماتية (نص النظام)',u:'https://www.kfu.edu.sa/ar/Deans/it/Documents/بشأن نظام مكافحة جرائم المعلوماتية - Fighting Law against IT crimes.pdf'},
+    cyberNpp:{n:'النيابة العامة: عقوبة الاحتيال المعلوماتي',u:'https://sabq.org/article/AOpKBhn'},
+    fin:{n:'النيابة العامة: نظام مكافحة الاحتيال المالي وخيانة الأمانة',u:'https://sabq.org/article/8lSCYtF'},
+    pdpl:{n:'النيابة العامة: عقوبات نظام حماية البيانات الشخصية',u:'https://sabq.org/article/JtpJtYT'},
+    absher:{n:'منصة أبشر: بلاغ الجرائم المعلوماتية',u:'https://www.absher.sa'},
+    sama:{n:'البنك المركزي السعودي (ساما)',u:'https://www.sama.gov.sa'},
+    ghash:{n:'الدرر السنية: حديث «من غشنا فليس منا» (صحيح مسلم)',u:'https://dorar.net/hadith/sharh/92033'},
+    haram:{n:'الدرر السنية: حديث «كل المسلم على المسلم حرام» (صحيح مسلم)',u:'https://dorar.net/h/2JwtTT4C/osoul'},
+    baq:{n:'القرآن الكريم: سورة البقرة، الآية ١٨٨'},
+    hujurat:{n:'القرآن الكريم: سورة الحجرات، الآية ١٢'},
+    ahzab:{n:'القرآن الكريم: سورة الأحزاب، الآية ٥٨'},
+    maida:{n:'القرآن الكريم: سورة المائدة، الآية ٢'}
+  };
+
+  var Q=[
+    {t:'قانوني',
+     scene:'وصلت سلمى رسالة تبدو من مصرفها. أدخلت رقم بطاقتها والرمز السري في الرابط، وبعد دقائق سُحب من حسابها ٤٠٬٠٠٠ ريال.',
+     sms:'مصرفك: تم إيقاف بطاقتك مؤقتاً. حدّث بياناتك خلال ساعة عبر الرابط التالي لتفادي إغلاق الحساب.',
+     q:'ما المادة الأقرب لتجريم الاستيلاء على مال بالاحتيال أو بانتحال صفة عبر الوسائل المعلوماتية، وما عقوبتها؟',
+     o:[
+       {x:'المادة الثالثة: السجن حتى سنة وغرامة حتى ٥٠٠ ألف ريال'},
+       {x:'المادة الرابعة: السجن حتى ٣ سنوات وغرامة حتى مليوني ريال',ok:1},
+       {x:'المادة الخامسة: السجن حتى ٤ سنوات وغرامة حتى ٣ ملايين ريال'},
+       {x:'المادة السابعة: السجن حتى ١٠ سنوات وغرامة حتى ٥ ملايين ريال'}],
+     why:'المادة الرابعة من نظام مكافحة جرائم المعلوماتية تعاقب بالسجن مدة لا تزيد على ثلاث سنوات وبغرامة لا تزيد على مليوني ريال، أو بإحداهما، من استولى لنفسه أو لغيره على مال منقول أو سند بالاحتيال أو باتخاذ اسم كاذب أو انتحال صفة غير صحيحة، وكذلك من وصل دون مسوّغ إلى بيانات بنكية أو ائتمانية. ويجوز الحكم بمصادرة الأجهزة والأموال المتحصلة.',
+     src:['law','cyberNpp']},
+
+    {t:'شرعي',
+     scene:'عند التحقيق قال المتهم: «المال مال الناس أصلاً، وأنا أخذت ما تيسّر لي».',
+     q:'أي الأدلة الآتية يدل على تحريم أخذ أموال الناس بالخداع؟',
+     o:[
+       {x:'قاعدة «الخراج بالضمان» في ضمان المبيع'},
+       {x:'قوله تعالى: ﴿وَلَا تَأْكُلُوا أَمْوَالَكُم بَيْنَكُم بِالْبَاطِلِ﴾',ok:1},
+       {x:'قاعدة «الضرورات تبيح المحظورات»'},
+       {x:'قاعدة «الأصل في المعاملات الإباحة» تبيح كل ما يتحقق به الكسب'}],
+     why:'الآية في سورة البقرة تنهى عن أخذ المال بطريق غير مشروع، والاحتيال بالرابط المزيّف أخذ للمال بالباطل. ويؤيدها قوله ﷺ: «من غشنا فليس منا» رواه مسلم. أما قاعدة الإباحة فمقيدة بالرضا والعدل، والضرورة لا تصلح مبرراً لأخذ مال غيرك بالخداع.',
+     src:['baq','ghash']},
+
+    {t:'إجرائي',
+     scene:'فتحت سلمى تطبيق البنك فوجدت عملية السحب. المحتال لا يزال يرسل لها رسائل جديدة.',
+     q:'ما أفضل خطوة أولى لسلمى؟',
+     o:[
+       {x:'مراسلة المحتال لطلب إعادة المبلغ مقابل عدم الإبلاغ'},
+       {x:'نشر رقمه وصورته في وسائل التواصل للتشهير به'},
+       {x:'الاتصال بالبنك فوراً لإيقاف البطاقة وتتبّع العملية، ثم تقديم بلاغ رسمي عبر أبشر أو كلنا أمن مع حفظ الرسائل والإثباتات',ok:1},
+       {x:'الانتظار شهراً لعل المبلغ يعود تلقائياً'}],
+     why:'الأولوية لتجميد الخسارة: تواصل مع البنك لإيقاف البطاقة والحساب، ثم قدّم بلاغاً عبر أبشر («بلاغ الجرائم المعلوماتية») أو تطبيق كلنا أمن، واحتفظ بالرسائل ولقطات الشاشة والروابط. إن لم يُحل البنك الشكوى فتُرفع إلى ساما، وللخطر العاجل الرقم ٩١١. أما التشهير بالآخرين فهو جريمة بحد ذاته في المادة الثالثة من نظام مكافحة جرائم المعلوماتية.',
+     src:['absher','sama','law']},
+
+    {t:'قانوني',
+     scene:'بعد أيام وصلت سلمى رسالة أخرى: المحتال دخل إلى حسابها السحابي وحصل على صورها.',
+     sms:'عندي صورك. حوّلي ١٠٬٠٠٠ ريال خلال ٢٤ ساعة وإلا سأنشرها.',
+     q:'ما المادة التي تعاقب على الدخول غير المشروع لتهديد شخص أو ابتزازه، وما عقوبتها؟',
+     o:[
+       {x:'المادة السادسة: السجن حتى ٥ سنوات وغرامة حتى ٣ ملايين ريال'},
+       {x:'المادة الثالثة: السجن حتى سنة وغرامة حتى ٥٠٠ ألف ريال، أو إحداهما',ok:1},
+       {x:'المادة السابعة: السجن حتى ١٠ سنوات وغرامة حتى ٥ ملايين ريال'},
+       {x:'لا عقوبة ما دامت سلمى لم تدفع المبلغ'}],
+     why:'المادة الثالثة تعاقب بالسجن مدة لا تزيد على سنة وبغرامة لا تزيد على ٥٠٠ ألف ريال، أو بإحداهما، على الدخول غير المشروع لتهديد شخص أو ابتزازه، وعلى التشهير بالآخرين وإساءة استخدام الهواتف المزودة بكاميرا. والشروع في الجريمة يعاقب بما لا يتجاوز نصف الحد الأعلى (المادة ١٠). وقد تنطبق مواد أخرى إذا نُشرت مواد تمس حرمة الحياة الخاصة (المادة ٦)، والمحكمة هي التي تكيّف الوقائع.',
+     src:['law']},
+
+    {t:'شرعي',
+     scene:'قال المبتز: «الصور في جهازها أصلاً، وأنا فقط اطلعت عليها».',
+     q:'أي الأدلة الآتية يدل على تحريم تتبع خصوصيات الناس والاطلاع على ما يسترونه؟',
+     o:[
+       {x:'﴿وَأَحَلَّ اللَّهُ الْبَيْعَ وَحَرَّمَ الرِّبَا﴾'},
+       {x:'﴿فَاسْتَبِقُوا الْخَيْرَاتِ﴾'},
+       {x:'﴿وَلَا تَجَسَّسُوا﴾',ok:1},
+       {x:'﴿وَأَوْفُوا بِالْعَهْدِ﴾'}],
+     why:'قوله تعالى ﴿وَلَا تَجَسَّسُوا﴾ في سورة الحجرات يحرم تتبع عورات الناس. وفي حرمة العرض قوله ﷺ: «كل المسلم على المسلم حرام: دمه وماله وعرضه» رواه مسلم. وتهديد المسلم بفضح خصوصيته إيذاء محرّم، ويدخل في قوله تعالى في سورة الأحزاب: ﴿وَالَّذِينَ يُؤْذُونَ الْمُؤْمِنِينَ وَالْمُؤْمِنَاتِ بِغَيْرِ مَا اكْتَسَبُوا فَقَدِ احْتَمَلُوا بُهْتَانًا وَإِثْمًا مُبِينًا﴾.',
+     src:['hujurat','haram','ahzab']},
+
+    {t:'قانوني',
+     scene:'تبيّن أن المحتال حصل على بعض أرقام العملاء من موظف في مركز طبي، باعه قائمة ببيانات صحية لمرضى مقابل مبلغ مالي.',
+     q:'ما عقوبة إفشاء البيانات الحساسة أو نشرها بقصد الإضرار بصاحبها أو تحقيق منفعة شخصية بحسب نظام حماية البيانات الشخصية؟',
+     o:[
+       {x:'إنذار إداري فقط ولا يُعد جريمة'},
+       {x:'السجن حتى ١٠ سنوات وغرامة حتى ٥ ملايين ريال'},
+       {x:'لا عقوبة لأن الموظف ليس مالك المركز'},
+       {x:'السجن حتى سنتين، أو غرامة حتى ٣ ملايين ريال، أو الجمع بينهما',ok:1}],
+     why:'أعلنت النيابة العامة أن من أفصح عن بيانات حساسة أو نشرها بالمخالفة لأحكام نظام حماية البيانات الشخصية، بقصد الإضرار بصاحبها أو لتحقيق منفعة شخصية، يعاقب بالسجن مدة تصل إلى سنتين أو بغرامة تصل إلى ٣ ملايين ريال أو بهما معاً. ومن يبيع البيانات يتحقق في حقه قصد المنفعة الشخصية.',
+     src:['pdpl']},
+
+    {t:'قانوني',
+     scene:'كشفت التحقيقات موقعاً استثمارياً وهمياً يعد المشتركين بأرباح مضمونة ٣٠٪ شهرياً، وجمع مبالغ كبيرة من مئات الأشخاص بالكذب والإيهام.',
+     q:'بحسب ما أعلنته النيابة العامة، ما الحد الأعلى لعقوبة الاحتيال المالي في نظام مكافحة الاحتيال المالي وخيانة الأمانة؟',
+     o:[
+       {x:'السجن حتى سنة وغرامة حتى ٥٠٠ ألف ريال'},
+       {x:'السجن حتى ٣ سنوات وغرامة حتى مليوني ريال'},
+       {x:'السجن حتى ٧ سنوات وغرامة حتى ٥ ملايين ريال، أو إحداهما',ok:1},
+       {x:'السجن حتى ١٠ سنوات وغرامة حتى ٥ ملايين ريال'}],
+     why:'النظام يحظر الاحتيال المالي بجميع صوره، ويشمل الكذب والخداع والإيهام للاستيلاء على مال الغير دون وجه حق. وعقوبته بحسب النيابة العامة السجن حتى سبع سنوات وغرامة حتى خمسة ملايين ريال أو إحداهما. لاحظ الفرق عن الاحتيال المعلوماتي في المادة الرابعة (٣ سنوات ومليونا ريال).',
+     src:['fin']},
+
+    {t:'قانوني',
+     scene:'اتضح أن ريم، صديقة المحتال، أعارته حسابها البنكي لاستقبال التحويلات مقابل ١٠٪ من كل عملية. تقول: «أنا ما أرسلت أي رسالة ولا سحبت من أحد».',
+     q:'ما موقف ريم النظامي بحسب نظام مكافحة جرائم المعلوماتية؟',
+     o:[
+       {x:'لا مسؤولية عليها لأنها لم ترسل الرسائل بنفسها'},
+       {x:'تُعد مساعدة أو متفقة، وتعاقب بما لا يتجاوز الحد الأعلى للعقوبة المقررة للجريمة إذا وقعت بناءً على ذلك',ok:1},
+       {x:'تعاقب بنصف العقوبة دائماً سواء وقعت الجريمة أو لم تقع'},
+       {x:'لا تُسأل ما دام الحساب باسمها وقد تلقت أجراً مشروعاً'}],
+     why:'المادة التاسعة تعاقب المحرّض والمساعد والمتفق على ارتكاب الجريمة بما لا يتجاوز الحد الأعلى للعقوبة المقررة لها إذا وقعت بناءً على ذلك. ولا يتجاوز نصف الحد الأعلى إلا إذا لم تقع الجريمة الأصلية. وللمحكمة أن تعفي من بادر بالإبلاغ قبل العلم بالجريمة وقبل وقوع الضرر (المادة ١١).',
+     src:['law']},
+
+    {t:'شرعي',
+     scene:'قالت ريم: «أنا فقط أعطيته رقم حسابي، والنية طيبة».',
+     q:'أي الأدلة الآتية يدل على تحريم إعانة غيرك على الاحتيال والإثم؟',
+     o:[
+       {x:'القول بأن «إنما الأعمال بالنيات» وحده يبيح الفعل إذا حسنت النية'},
+       {x:'قاعدة «العادة محكّمة» في الأعراف الجارية'},
+       {x:'﴿وَلَا تَعَاوَنُوا عَلَى الْإِثْمِ وَالْعُدْوَانِ﴾',ok:1},
+       {x:'﴿لَا إِكْرَاهَ فِي الدِّينِ﴾'}],
+     why:'الآية في سورة المائدة تنهى عن التعاون على الإثم والعدوان، ومن أعان المحتال بحسابه شريك له في الإثم. والنية الحسنة لا تبيح فعلاً محرّماً، فالعمل يحتاج إلى نية صالحة وطريق مشروع معاً. وهذا يوافق الحكم النظامي على المساعد في المادة التاسعة.',
+     src:['maida']},
+
+    {t:'قانوني',
+     scene:'ضُبط المحتال وصودرت أجهزته. وقد أدار موقعاً يستخدمه في جرائمه، وصاحب الموقع يعلم بذلك.',
+     q:'ماذا يجوز للمحكمة الحكم به إضافة إلى السجن والغرامة؟',
+     o:[
+       {x:'لا شيء إضافي، فالعقوبة تنتهي بالسجن والغرامة'},
+       {x:'مصادرة جميع أملاكه وأملاك أسرته'},
+       {x:'إعفاؤه كاملاً لأن الجريمة وقعت عبر الإنترنت'},
+       {x:'مصادرة الأجهزة والبرامج والوسائل المستخدمة والأموال المتحصلة، وإغلاق الموقع نهائياً أو مؤقتاً إن كان مصدراً للجرائم وبعلم مالكه',ok:1}],
+     why:'المادة الثالثة عشرة تجيز الحكم بمصادرة الأجهزة والبرامج والوسائل المستخدمة في ارتكاب الجرائم أو الأموال المتحصلة منها، مع عدم الإخلال بحقوق حسني النية، وتجيز إغلاق الموقع أو مكان تقديم الخدمة نهائياً أو مؤقتاً إذا كان مصدراً لارتكاب الجرائم وكان المالك على علم بذلك. والإعفاء في المادة ١١ مقصور على من بادر بالإبلاغ بالشروط المنصوص عليها.',
+     src:['law']}
+  ];
+
+  var st={i:0,score:0,res:[],order:[],locked:false,hint:false};
+  var el=function(id){return document.getElementById(id);};
+  var $intro=el('intro'),$quiz=el('quiz'),$result=el('result');
+
+  function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+  function show(w){$intro.hidden=w!=='intro';$quiz.hidden=w!=='quiz';$result.hidden=w!=='result';window.scrollTo(0,0);}
+  function srcHtml(keys){
+    return '<span class="src-label">المصدر</span><ul class="src">'+keys.map(function(k){
+      var s=S[k];
+      return '<li>'+(s.u?'<a href="'+encodeURI(s.u)+'" target="_blank" rel="noopener">'+s.n+'</a>':s.n)+'</li>';
+    }).join('')+'</ul>';
+  }
+  function drawTop(){
+    el('pins').innerHTML=Q.map(function(_,j){
+      var c=st.res[j]?(st.res[j].ok?'ok':'bad'):(j===st.i&&!$quiz.hidden?'now':'');
+      return '<span class="pin '+c+'"></span>';
+    }).join('');
+    el('score').textContent=ar(st.score)+' نقطة';
+  }
+
+  function start(){
+    st={i:0,score:0,res:[],order:Q.map(function(q){return shuffle(q.o.map(function(_,k){return k;}));}),locked:false,hint:false};
+    show('quiz');renderQ();
+  }
+
+  function renderQ(){
+    var q=Q[st.i];st.locked=false;st.hint=false;
+    var badge='<span class="badge '+(q.t==='قانوني'?'law':q.t==='شرعي'?'fiqh':'')+'">'+q.t+'</span>';
+    var opts=st.order[st.i].map(function(idx,pos){
+      return '<button type="button" class="opt" data-idx="'+idx+'"><span class="k">'+K[pos]+'</span><span class="x">'+q.o[idx].x+'</span></button>';
+    }).join('');
+    $quiz.innerHTML=
+      '<div class="card fade"><div class="scene-head">'+badge+'<span class="counter">القضية '+ar(st.i+1)+' من '+ar(Q.length)+'</span></div>'+
+        '<p>'+q.scene+'</p>'+(q.sms?'<div class="sms"><small>رسالة نصية</small>'+q.sms+'</div>':'')+'</div>'+
+      '<h2 class="q">'+q.q+'</h2>'+
+      '<div class="opts" id="opts">'+opts+'</div>'+
+      '<div class="actions" id="acts"><button type="button" class="btn ghost" id="hintBtn">تلميح (−٣ نقاط)</button></div>'+
+      '<div id="fb" aria-live="polite"></div>';
+    drawTop();
+    window.scrollTo(0,0);
+  }
+
+  function answer(idx){
+    if(st.locked)return;st.locked=true;
+    var q=Q[st.i],ok=!!q.o[idx].ok,pts=ok?(st.hint?7:10):0;
+    st.score+=pts;st.res[st.i]={ok:ok,pts:pts,pick:idx};
+    var btns=$quiz.querySelectorAll('.opt');
+    for(var b=0;b<btns.length;b++){
+      var bi=Number(btns[b].getAttribute('data-idx'));
+      btns[b].disabled=true;
+      if(q.o[bi].ok)btns[b].classList.add('ok');
+      else if(bi===idx)btns[b].classList.add('bad');
+      else btns[b].classList.add('dim');
+    }
+    var correctPos=st.order[st.i].map(function(i){return q.o[i].ok?1:0;}).indexOf(1);
+    var hb=el('hintBtn');if(hb)hb.remove();
+    var last=st.i===Q.length-1;
+    el('fb').innerHTML=
+      '<div class="verdict '+(ok?'ok':'bad')+' fade">'+
+        '<span class="stamp">'+(ok?'حكم صحيح':'حكم خاطئ')+'</span>'+
+        '<p><b>'+(ok?'أحسنت، حصلت على '+ar(pts)+' نقاط.':'الإجابة الصحيحة هي الخيار ('+K[correctPos]+').')+'</b></p>'+
+        '<p>'+q.why+'</p>'+srcHtml(q.src)+
+      '</div>'+
+      '<div class="actions"><button type="button" class="btn" id="nextBtn">'+(last?'اعرف النتيجة':'القضية التالية')+'</button></div>';
+    drawTop();
+    var nb=el('nextBtn');if(nb){nb.scrollIntoView({block:'nearest',behavior:'smooth'});nb.focus({preventScroll:true});}
+  }
+
+  function hint(){
+    if(st.locked||st.hint)return;st.hint=true;
+    var q=Q[st.i],wrong=[];
+    var btns=$quiz.querySelectorAll('.opt');
+    for(var b=0;b<btns.length;b++){var bi=Number(btns[b].getAttribute('data-idx'));if(!q.o[bi].ok)wrong.push(btns[b]);}
+    shuffle(wrong).slice(0,2).forEach(function(w){w.disabled=true;w.classList.add('dim');});
+    var hb=el('hintBtn');if(hb){hb.disabled=true;hb.textContent='تم استخدام التلميح';}
+  }
+
+  function rankOf(s){
+    if(s>=90)return {r:'مستشار قضائي',m:'إلمام ممتاز بالأنظمة والأدلة الشرعية. ملفك جاهز للمرافعة.'};
+    if(s>=70)return {r:'وكيل نيابة',m:'أداء قوي. راجع الأسئلة التي أخطأت فيها لتثبيت الأرقام والمواد.'};
+    if(s>=50)return {r:'محقق جنائي',m:'بداية جيدة. المراجعة أدناه ستسد الثغرات.'};
+    return {r:'متدرب في الملف',m:'لا بأس، أعد المحاولة بعد قراءة المصادر وسترى الفرق.'};
+  }
+
+  function finish(){
+    show('result');drawTop();
+    var r=rankOf(st.score),types={};
+    Q.forEach(function(q,j){var t=types[q.t]||(types[q.t]={a:0,b:0});t.b++;if(st.res[j]&&st.res[j].ok)t.a++;});
+    var bars=Object.keys(types).map(function(k){
+      var t=types[k];
+      return '<div class="bar"><span>'+k+'</span><div class="track"><div class="fill" style="width:'+Math.round(t.a/t.b*100)+'%"></div></div><span>'+ar(t.a)+' / '+ar(t.b)+'</span></div>';
+    }).join('');
+    var wrong=Q.map(function(q,j){return {q:q,j:j};}).filter(function(x){return !st.res[x.j].ok;});
+    var review=wrong.length?
+      '<div class="card"><h2 style="font-size:1.15rem;margin-bottom:10px">راجع هذه النقاط</h2><ul class="review">'+wrong.map(function(x){
+        var right=x.q.o.filter(function(o){return o.ok;})[0].x;
+        return '<li><b>'+x.q.q+'</b>الصحيح: '+right+'</li>';
+      }).join('')+'</ul></div>':
+      '<div class="card"><p><b>لم تخطئ في أي سؤال.</b> ملف مغلق بدرجة كاملة.</p></div>';
+    var seen={},all=[];
+    Q.forEach(function(q){q.src.forEach(function(k){if(!seen[k]){seen[k]=1;all.push(k);}});});
+    var best=st.score;
+    try{var b=Number(localStorage.getItem('mujrim-best')||0);if(b>best)best=b;localStorage.setItem('mujrim-best',String(best));}catch(e){}
+    $result.innerHTML=
+      '<div class="card fade" style="display:grid;gap:10px"><span class="eyebrow">أُغلق الملف</span>'+
+        '<div class="big">'+ar(st.score)+'<span style="font-size:1.2rem;color:var(--muted)"> / '+ar(Q.length*10)+'</span></div>'+
+        '<div class="rank">'+r.r+'</div><p class="lead">'+r.m+'</p>'+
+        '<p class="note">أفضل نتيجة على هذا الجهاز: '+ar(best)+'</p></div>'+
+      '<div class="card"><h2 style="font-size:1.15rem;margin-bottom:10px">أداؤك بحسب النوع</h2><div class="bars">'+bars+'</div></div>'+
+      review+
+      '<div class="card"><h2 style="font-size:1.15rem;margin-bottom:8px">مصادر الملف</h2><ul class="src" style="display:grid;gap:6px">'+all.map(function(k){var s=S[k];return '<li>'+(s.u?'<a href="'+encodeURI(s.u)+'" target="_blank" rel="noopener">'+s.n+'</a>':s.n)+'</li>';}).join('')+'</ul>'+
+      '<p class="note" style="margin-top:10px">للتأكد من النص الرسمي الكامل للأنظمة، ارجع إلى هيئة الخبراء بمجلس الوزراء. اللعبة للتوعية وليست استشارة قانونية.</p></div>'+
+      '<div class="actions"><button type="button" class="btn" id="againBtn">إعادة اللعب</button></div>';
+  }
+
+  el('startBtn').addEventListener('click',start);
+  $quiz.addEventListener('click',function(e){
+    var t=e.target.closest('button');if(!t)return;
+    if(t.classList.contains('opt'))answer(Number(t.getAttribute('data-idx')));
+    else if(t.id==='hintBtn')hint();
+    else if(t.id==='nextBtn'){if(st.i===Q.length-1)finish();else{st.i++;renderQ();}}
+  });
+  $result.addEventListener('click',function(e){var t=e.target.closest('button');if(t&&t.id==='againBtn')start();});
+  drawTop();
+})();
+</script>
+
+</body></html>
